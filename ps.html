@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กรอกข้อมูลแรงงานต่างด้าว</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  
+<style>
+  :root{
+    --navy:#2f5f94;
+    --blue:#4f81bd;
+    --blue-2:#e8f1fb;
+    --green:#168a55;
+    --green-2:#eaf8f1;
+    --red:#cf3c3c;
+    --text:#1f2937;
+    --muted:#667085;
+    --line:#d9e2ec;
+    --panel:#ffffff;
+    --bg:#eef4f8;
+    --shadow:0 12px 35px rgba(15,63,102,.10);
+  }
+
+  *{
+    box-sizing:border-box;
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:
+      radial-gradient(circle at top left, rgba(31,111,178,.12), transparent 28%),
+      linear-gradient(180deg,#f7fbff 0%,var(--bg) 100%);
+  }
+
+  .page-shell{
+    max-width:1480px;
+    margin:0 auto;
+    padding:28px;
+  }
+
+  .hero{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    margin-bottom:18px;
+    padding:24px 28px;
+    color:#fff;
+    background:linear-gradient(135deg,var(--navy),var(--blue));
+    border-radius:20px;
+    box-shadow:var(--shadow);
+  }
+
+  .hero h1{
+    margin:0 0 6px;
+    font-size:28px;
+    line-height:1.25;
+  }
+
+  .hero p{
+    margin:0;
+    opacity:.9;
+    font-size:14px;
+  }
+
+  .count-card{
+    min-width:150px;
+    padding:14px 18px;
+    text-align:center;
+    color:var(--navy);
+    background:#fff;
+    border-radius:16px;
+  }
+
+  .count-card strong{
+    display:block;
+    font-size:30px;
+    line-height:1;
+  }
+
+  .count-card span{
+    display:block;
+    margin-top:5px;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .notice{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin-bottom:18px;
+    padding:14px 16px;
+    color:#7a4d00;
+    background:#fff8e8;
+    border:1px solid #f4d58a;
+    border-radius:14px;
+    line-height:1.6;
+    font-size:13px;
+  }
+
+  .notice-icon{
+    flex:0 0 auto;
+    width:30px;
+    height:30px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    background:#e8a317;
+    border-radius:50%;
+    font-weight:700;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid rgba(15,63,102,.08);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:18px 22px;
+    border-bottom:1px solid var(--line);
+    background:#f4f9ff;
+  }
+
+  .panel-head h2{
+    margin:0;
+    color:var(--navy);
+    font-size:20px;
+  }
+
+  .keyboard-tip{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .kbd{
+    display:inline-block;
+    padding:2px 7px;
+    margin:0 2px;
+    color:#334155;
+    background:#fff;
+    border:1px solid #cbd5e1;
+    border-bottom-width:2px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:700;
+  }
+
+  form{
+    padding:22px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .group{
+    grid-column:span 3;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .group.wide{
+    grid-column:span 6;
+  }
+
+  label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:7px;
+    color:#344054;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .step{
+    width:23px;
+    height:23px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    background:var(--blue);
+    border-radius:50%;
+    font-size:11px;
+  }
+
+  .required{
+    color:var(--red);
+  }
+
+  input,select{
+    width:100%;
+    height:48px;
+    padding:0 14px;
+    color:#1f2937;
+    background:#fff;
+    border:1px solid #cbd5e1;
+    border-radius:11px;
+    font-size:15px;
+    transition:.18s ease;
+  }
+
+  input::placeholder{
+    color:#98a2b3;
+  }
+
+  input:hover,select:hover{
+    border-color:#8bb8df;
+  }
+
+  input:focus,select:focus{
+    outline:none;
+    border-color:var(--blue);
+    box-shadow:0 0 0 4px rgba(31,111,178,.12);
+  }
+
+  input[readonly]{
+    color:#47627a;
+    background:#f2f6fa;
+    cursor:not-allowed;
+  }
+
+  .hint{
+    min-height:18px;
+    margin-top:6px;
+    color:var(--muted);
+    font-size:12px;
+  }
+
+  .error{
+    display:none;
+    margin-top:6px;
+    color:var(--red);
+    font-size:12px;
+    font-weight:600;
+  }
+
+  .action-bar{
+    position:sticky;
+    bottom:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:22px -22px -22px;
+    padding:14px 22px;
+    background:rgba(255,255,255,.96);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(8px);
+  }
+
+  .action-left,.action-right{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  button{
+    min-height:44px;
+    padding:0 18px;
+    border:0;
+    border-radius:11px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  button:hover{
+    transform:translateY(-1px);
+    filter:brightness(.98);
+  }
+
+  button:active{
+    transform:translateY(0);
+  }
+
+  .add{
+    color:#fff;
+    background:var(--blue);
+    box-shadow:0 7px 16px rgba(31,111,178,.20);
+  }
+
+  .clear{
+    color:#475467;
+    background:#edf2f7;
+  }
+
+  .bulk{
+    color:#2f5f94;
+    background:#eaf4ff;
+    border:1px solid #bcd3ee;
+  }
+
+  .bulk-panel{
+    display:none;
+    margin:18px 22px 0;
+    padding:18px;
+    background:#f4f9ff;
+    border:1px solid #c7dbf2;
+    border-radius:14px;
+  }
+
+  .bulk-panel.show{display:block;}
+
+  .bulk-grid{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:14px;
+    align-items:start;
+  }
+
+  .bulk-sheet-wrap{
+    overflow:auto;
+    max-height:360px;
+    border:1px solid #bcd3ee;
+    border-radius:11px;
+    background:#fff;
+  }
+
+  .bulk-sheet{
+    width:100%;
+    min-width:980px;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+
+  .bulk-sheet th,
+  .bulk-sheet td{
+    border:1px solid #c7dbf2;
+    padding:0;
+  }
+
+  .bulk-sheet th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    height:38px;
+    color:#ffffff;
+    background:#4f81bd;
+    font-size:12px;
+    text-align:center;
+  }
+
+  .bulk-sheet .row-no{
+    width:48px;
+    color:#1f3e63;
+    background:#eef5fc;
+    text-align:center;
+    font-size:12px;
+  }
+
+  .bulk-cell{
+    width:100%;
+    height:36px;
+    padding:6px 8px;
+    border:0;
+    border-radius:0;
+    font-size:13px;
+    background:#fff;
+  }
+
+  .bulk-cell:focus{
+    position:relative;
+    z-index:1;
+    outline:2px solid #4f81bd;
+    box-shadow:none;
+  }
+
+  .bulk-sheet td{position:relative;}
+  .bulk-cell.active-fill{outline:2px solid #217346 !important;z-index:3;}
+  .fill-handle{
+    position:absolute;width:8px;height:8px;right:-4px;bottom:-4px;
+    background:#217346;border:1px solid #fff;cursor:crosshair;
+    z-index:6;display:none;
+  }
+  .bulk-sheet td.fill-source .fill-handle{display:block;}
+  .bulk-sheet td.fill-preview{
+    background:#e9f7ef !important;
+    box-shadow:inset 0 0 0 1px #57a773;
+  }
+  .bulk-sheet td.fill-preview .bulk-cell{background:#e9f7ef;}
+
+  .bulk-select{
+    width:100%;
+    height:36px;
+    padding:6px 8px;
+    border:0;
+    border-radius:0;
+    font-size:13px;
+    background:#fff;
+  }
+
+  .bulk-select:focus{
+    position:relative;
+    z-index:1;
+    outline:2px solid #4f81bd;
+    box-shadow:none;
+  }
+
+  .bulk-help{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  .bulk-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+
+  @media (max-width:700px){
+    .bulk-grid{grid-template-columns:1fr;}
+    .bulk-panel{margin:12px 16px 0;}
+  }
+
+  .import{
+    color:var(--navy);
+    background:#dceeff;
+    border:1px solid #a9cfee;
+  }
+
+  .download{
+    color:#fff;
+    background:var(--green);
+    box-shadow:0 7px 16px rgba(22,138,85,.18);
+  }
+
+  .table-section{
+    margin-top:18px;
+  }
+
+  .table-wrap{
+    overflow:auto;
+    max-height:480px;
+    border-top:1px solid var(--line);
+  }
+
+  table{
+    width:100%;
+    min-width:1220px;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+
+  thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    padding:12px 10px;
+    color:#fff;
+    background:#4f81bd;
+    font-size:12px;
+    text-align:center;
+    white-space:nowrap;
+    border-right:1px solid #89a9cf;
+  }
+
+  tbody td{
+    padding:10px;
+    border-bottom:1px solid #e7edf3;
+    font-size:13px;
+    text-align:center;
+    background:#fff;
+  }
+
+  tbody tr:nth-child(even) td{
+    background:#f8fbfd;
+  }
+
+  tbody tr:hover td{
+    background:var(--blue-2);
+  }
+
+  .delete{
+    min-height:34px;
+    padding:0 12px;
+    color:#fff;
+    background:var(--red);
+    border-radius:8px;
+  }
+
+  .edit{
+    min-height:34px;
+    padding:0 12px;
+    color:#fff;
+    background:#f59e0b;
+    border-radius:8px;
+    margin-right:6px;
+  }
+
+  .cancel-edit{
+    display:none;
+    color:#475467;
+    background:#fff3cd;
+    border:1px solid #f2cf66;
+  }
+
+  .cancel-edit.show{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .editing-banner{
+    display:none;
+    margin:0 22px 16px;
+    padding:12px 14px;
+    color:#7a4d00;
+    background:#fff8e8;
+    border:1px solid #f4d58a;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .editing-banner.show{
+    display:block;
+  }
+
+  .empty-state{
+    padding:28px;
+    text-align:center;
+    color:var(--muted);
+    background:#f4f9ff;
+    border-top:1px solid var(--line);
+  }
+
+  .toast{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:50;
+    min-width:260px;
+    padding:14px 16px;
+    color:#fff;
+    background:#1f2937;
+    border-radius:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.22);
+    opacity:0;
+    transform:translateY(15px);
+    pointer-events:none;
+    transition:.25s ease;
+  }
+
+  .toast.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:1100px){
+    .group{grid-column:span 6;}
+    .group.wide{grid-column:span 12;}
+  }
+
+  @media (max-width:700px){
+    .page-shell{padding:12px;}
+    .hero{
+      align-items:flex-start;
+      padding:20px;
+      border-radius:16px;
+    }
+    .hero h1{font-size:22px;}
+    .count-card{min-width:105px;}
+    .panel{border-radius:16px;}
+    .panel-head{
+      align-items:flex-start;
+      flex-direction:column;
+    }
+    form{padding:16px;}
+    .grid{grid-template-columns:1fr;}
+    .group,.group.wide{grid-column:span 1;}
+    .action-bar{
+      position:static;
+      flex-direction:column;
+      align-items:stretch;
+      margin:20px -16px -16px;
+      padding:14px 16px;
+    }
+    .action-left,.action-right{display:grid;grid-template-columns:1fr;}
+    button{width:100%;}
+    .count-card strong{font-size:24px;}
+  }
+
+  .combo-cell{
+    padding-right:28px;
+    background-color:#fff;
+  }
+
+  .combo-cell::-webkit-calendar-picker-indicator{
+    cursor:pointer;
+    opacity:.75;
+  }
+
+
+  /* Excel-like bulk entry table */
+  .bulk-sheet-wrap{
+    max-height:430px;
+    border:1px solid #1f1f1f;
+    border-radius:0;
+    background:#fff;
+  }
+
+  .bulk-sheet{
+    width:100%;
+    min-width:1450px;
+    border-collapse:collapse;
+    table-layout:fixed;
+    font-family:Calibri,"Segoe UI",Tahoma,Arial,sans-serif;
+  }
+
+  .bulk-sheet th,
+  .bulk-sheet td{
+    border:1px solid #1f1f1f !important;
+    padding:0;
+  }
+
+  .bulk-sheet th{
+    position:sticky;
+    top:0;
+    z-index:4;
+    height:64px;
+    padding:4px 6px;
+    color:#fff;
+    background:#4f81bd;
+    font-size:11px;
+    font-weight:700;
+    line-height:1.35;
+    text-align:center;
+    vertical-align:middle;
+    white-space:normal;
+  }
+
+  .bulk-sheet th:nth-child(1){width:48px;}
+  .bulk-sheet th:nth-child(2){width:110px;}
+  .bulk-sheet th:nth-child(3){width:275px;}
+  .bulk-sheet th:nth-child(4){width:120px;}
+  .bulk-sheet th:nth-child(5){width:220px;}
+  .bulk-sheet th:nth-child(6){width:160px;}
+  .bulk-sheet th:nth-child(7){width:120px;}
+  .bulk-sheet th:nth-child(8){width:130px;}
+  .bulk-sheet th:nth-child(9){width:245px;}
+
+  .bulk-sheet .row-no{
+    color:#111827;
+    background:#fff;
+    font-size:11px;
+    font-weight:400;
+    text-align:center;
+  }
+
+  .bulk-sheet td{
+    height:25px;
+    background:#fff;
+    vertical-align:middle;
+  }
+
+  .bulk-cell,
+  .bulk-readonly{
+    width:100%;
+    height:24px;
+    min-height:24px;
+    padding:1px 5px;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    background:#fff;
+    color:#111;
+    font-family:Calibri,"Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:11px;
+    text-align:center;
+  }
+
+  .bulk-cell:focus{
+    position:relative;
+    z-index:3;
+    outline:2px solid #217346 !important;
+  }
+
+  .bulk-readonly{
+    color:#111;
+    background:#fff;
+    cursor:default;
+  }
+
+  .bulk-status{
+    min-height:24px;
+    height:24px;
+    padding:2px 5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Calibri,"Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:11px;
+    font-weight:700;
+    line-height:1.1;
+    text-align:center;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .bulk-status.empty{color:#111;background:#fff;}
+  .bulk-status.ready{color:#067647;background:#ecfdf3;}
+  .bulk-status.warning{color:#b54708;background:#fffaeb;}
+  .bulk-status.error{color:#b42318;background:#fef3f2;}
+
+  .bulk-sheet tr.row-ready td{background:#fff;}
+  .bulk-sheet tr.row-error td{background:#fff7f7;}
+
+  .bulk-sheet tr.row-ready td:last-child{background:#ecfdf3;}
+  .bulk-sheet tr.row-error td:last-child{background:#fef3f2;}
+
+  .combo-cell{
+    padding-right:20px;
+    background-color:#fff;
+  }
+
+
+  /* Fix bulk table overflow / clipping */
+  .bulk-panel{
+    overflow:hidden;
+  }
+
+  .bulk-grid{
+    grid-template-columns:220px minmax(0,1fr);
+  }
+
+  .bulk-grid > div{
+    min-width:0;
+  }
+
+  .bulk-sheet-wrap{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:auto;
+  }
+
+  .bulk-sheet{
+    min-width:1450px;
+  }
+
+  .bulk-actions{
+    position:sticky;
+    bottom:0;
+    z-index:8;
+    margin-top:0;
+    padding:12px 0 0;
+    background:#f4f9ff;
+  }
+
+  .bulk-panel .panel-head{
+    min-width:0;
+  }
+
+  @media (max-width:1200px){
+    .bulk-grid{
+      grid-template-columns:1fr;
+    }
+
+    .bulk-help{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:20px;
+    }
+  }
+
+
+  /* Compact full-width bulk table: no left sidebar, no horizontal scrolling */
+  .bulk-panel{
+    padding:14px;
+  }
+
+  .bulk-grid{
+    display:block;
+  }
+
+  .bulk-grid > div:first-child{
+    display:none;
+  }
+
+  .bulk-grid > div:last-child{
+    width:100%;
+    min-width:0;
+  }
+
+  .bulk-sheet-wrap{
+    width:100%;
+    max-width:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    max-height:430px;
+    border:1px solid #1f1f1f;
+  }
+
+  .bulk-sheet{
+    width:100%;
+    min-width:0 !important;
+    table-layout:fixed;
+  }
+
+  .bulk-sheet th{
+    font-size:10px;
+    padding:4px 3px;
+    line-height:1.25;
+  }
+
+  .bulk-sheet td{
+    height:25px;
+  }
+
+  .bulk-sheet th:nth-child(1){width:4%;}
+  .bulk-sheet th:nth-child(2){width:8%;}
+  .bulk-sheet th:nth-child(3){width:20%;}
+  .bulk-sheet th:nth-child(4){width:9%;}
+  .bulk-sheet th:nth-child(5){width:18%;}
+  .bulk-sheet th:nth-child(6){width:13%;}
+  .bulk-sheet th:nth-child(7){width:9%;}
+  .bulk-sheet th:nth-child(8){width:9%;}
+  .bulk-sheet th:nth-child(9){width:10%;}
+
+  .bulk-cell,
+  .bulk-readonly{
+    font-size:10px;
+    padding:1px 3px;
+  }
+
+  .bulk-status{
+    font-size:10px;
+    padding:2px 3px;
+  }
+
+  .bulk-actions{
+    position:static;
+    margin-top:12px;
+    padding-top:0;
+    background:transparent;
+  }
+
+  .bulk-panel .panel-head{
+    padding-bottom:10px !important;
+  }
+
+  @media (max-width:1100px){
+    .bulk-sheet th{
+      font-size:9px;
+    }
+
+    .bulk-cell,
+    .bulk-readonly,
+    .bulk-status{
+      font-size:9px;
+    }
+  }
+
+
+  /* =========================================
+     SITE HEADER + BACK TO HOME
+  ========================================= */
+  .site-topbar{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    min-height:72px;
+    padding:0 7%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    color:#fff;
+    background:rgba(17,61,96,.97);
+    border-bottom:1px solid rgba(255,255,255,.14);
+    box-shadow:0 5px 22px rgba(7,39,64,.25);
+    backdrop-filter:blur(14px);
+  }
+
+  .site-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#fff;
+    text-decoration:none;
+    font-size:1.12rem;
+    font-weight:700;
+  }
+
+  .site-brand-icon{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    color:#123f64;
+    font-size:1.35rem;
+    border-radius:13px;
+    background:linear-gradient(135deg,#fff,#dcecf7);
+    box-shadow:0 7px 18px rgba(4,31,51,.24);
+  }
+
+  .site-back-button{
+    padding:9px 16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    color:#fff;
+    text-decoration:none;
+    font-size:.9rem;
+    font-weight:600;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:10px;
+    background:rgba(255,255,255,.08);
+    transition:
+      color .25s ease,
+      background .25s ease,
+      transform .25s ease,
+      box-shadow .25s ease;
+  }
+
+  .site-back-button:hover{
+    color:#123f64;
+    background:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(4,31,51,.18);
+  }
+
+  .site-back-button:active{
+    transform:translateY(0);
+  }
+
+  @media (max-width:700px){
+    .site-topbar{
+      min-height:64px;
+      padding:11px 14px;
+    }
+
+    .site-brand{
+      font-size:1rem;
+    }
+
+    .site-brand-icon{
+      width:38px;
+      height:38px;
+      border-radius:11px;
+      font-size:1.18rem;
+    }
+
+    .site-back-button{
+      padding:8px 11px;
+      font-size:.78rem;
+    }
+  }
+
+  @media (max-width:430px){
+    .site-brand-text{
+      display:none;
+    }
+  }
+
+</style>
+
+</head>
+
+<body>
+
+<header class="site-topbar">
+  <a href="index.html" class="site-brand" aria-label="กลับสู่หน้าหลัก MTI Labour Portal">
+    <span class="site-brand-icon">🛡️</span>
+    <span class="site-brand-text">MTI Labour Portal</span>
+  </a>
+
+  <a href="index.html" class="site-back-button">
+    <span aria-hidden="true">←</span>
+    <span>กลับหน้าหลัก</span>
+  </a>
+</header>
+
+<div class="page-shell">
+  <header class="hero">
+    <div>
+      <h1>กรอกข้อมูลแรงงานต่างด้าว</h1>
+      <p>กรอกง่าย ตรวจซ้ำอัตโนมัติ และดาวน์โหลดเป็นไฟล์ Excel พร้อมอัปโหลด</p>
+    </div>
+    <div class="count-card">
+      <strong id="recordCount">0</strong>
+      <span>รายการที่เพิ่มแล้ว</span>
+    </div>
+  </header>
+
+  <div class="notice">
+    <div class="notice-icon">!</div>
+    <div>
+      ไฟล์ที่ดาวน์โหลดเป็น <strong>.xlsx จริง</strong> และคงโครงสร้างของ Template เดิมไว้ครบ
+      ทั้งชื่อชีต สูตร รูปแบบตาราง และ Dropdown โดยวันเกิดจะถูกบันทึกเป็น Excel Date จริง
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>ข้อมูลผู้ประกันตน</h2>
+      <div class="keyboard-tip">
+        กด <span class="kbd">Enter</span> เพื่อไปช่องถัดไป ·
+        <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> เพื่อเพิ่มข้อมูล ·
+        <span class="kbd">Ctrl</span> + <span class="kbd">S</span> เพื่อดาวน์โหลด
+      </div>
+    </div>
+
+    
+    <div class="bulk-panel" id="bulkPanel">
+      <div class="panel-head" style="padding:0 0 14px;background:transparent;border:0;color:#2f5f94;">
+        <h2 style="font-size:17px;">วางข้อมูลหลายรายการจาก Excel</h2>
+        <div class="keyboard-tip">คัดลอกหลายแถวจาก Excel แล้ววางได้ทันที</div>
+      </div>
+
+      <div class="bulk-grid">
+        <div>
+
+          <div class="bulk-help" style="margin-top:12px;">
+            ลำดับคอลัมน์ที่รองรับ:<br>
+            1. เลขประจำตัว / Passport<br>
+            2. คำนำหน้า<br>
+            3. ชื่อ-นามสกุล<br>
+            4. วันเกิด<br>
+            5. สัญชาติ<br><br>
+            คอลัมน์ "ประเภทงาน" ให้เลือกจาก Dropdown ทีละแถวในตารางเอง (ไม่ต้องวางมาพร้อมข้อมูล)<br><br>
+            คอลัมน์ "เพศ" และ "สถานะ" ระบบคำนวณให้อัตโนมัติทันทีที่วางข้อมูล<br><br>
+            คอลัมน์คำนำหน้า / สัญชาติ สามารถพิมพ์เองหรือเลือกจากรายการได้
+          </div>
+        </div>
+
+        <div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <label for="bulkDefaultWorkType" style="margin:0;">ตั้งค่าประเภทงานทุกแถวพร้อมกัน</label>
+            <select id="bulkDefaultWorkType" style="width:220px;height:38px;">
+              <option value="">— ไม่เปลี่ยน (เลือกทีละแถวในตาราง) —</option>
+              <option value="Renew">Renew ทั้งหมด</option>
+              <option value="MOU">MOU ทั้งหมด</option>
+            </select>
+          </div>
+          <div class="bulk-sheet-wrap">
+            <table class="bulk-sheet" id="bulkSheet">
+              <thead>
+                <tr>
+                  <th class="row-no">ลำดับ</th>
+                  <th>ประเภทงาน<br>(เลือกจาก Dropdown)</th>
+                  <th>เลขประจำตัวคนต่างด้าว (13 หลัก) สำหรับงานต่ออายุ<br>เลขประจำตัวคนต่างด้าว หรือ Passport สำหรับงาน MOU</th>
+                  <th>คำนำหน้าชื่อ<br>(ภาษาอังกฤษ)</th>
+                  <th>ชื่อ-นามสกุล<br>(ภาษาอังกฤษ)</th>
+                  <th>วัน/เดือน/ปีเกิด (ค.ศ.)<br>DD/MM/YYYY<br>(ตัวอย่าง 02/01/1993)</th>
+                  <th>เพศ<br>(อัตโนมัติ)</th>
+                  <th>สัญชาติ</th>
+                  <th>สถานะ<br>(อัตโนมัติ)</th>
+                </tr>
+              </thead>
+              <tbody id="bulkSheetBody"></tbody>
+            </table>
+          </div>
+
+          <div class="bulk-actions">
+            <button type="button" class="clear" id="bulkCloseBtn">ปิด</button>
+            <button type="button" class="clear" id="bulkClearBtn">ล้างตาราง</button>
+            
+            <button type="button" class="add" id="bulkImportBtn">นำเข้าข้อมูลในตาราง</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <datalist id="workTypeOptions">
+      <option value="Renew"></option>
+      <option value="MOU"></option>
+    </datalist>
+
+    <datalist id="titleOptions">
+      <option value="Miss"></option>
+      <option value="MRS."></option>
+      <option value="MS."></option>
+      <option value="MR."></option>
+    </datalist>
+
+    <datalist id="nationalityOptions">
+      <option value="เมียนมา"></option>
+      <option value="ลาว"></option>
+      <option value="กัมพูชา"></option>
+      <option value="เวียดนาม"></option>
+    </datalist>
+
+<div class="editing-banner" id="editingBanner">
+      กำลังแก้ไขรายการที่ <span id="editingNumber"></span> — แก้ข้อมูลแล้วกด “บันทึกการแก้ไข”
+    </div>
+
+<form id="form" autocomplete="off">
+      <div class="grid">
+        <div class="group">
+          <label for="workType"><span class="step">1</span>ประเภทงาน <span class="required">*</span></label>
+          <select id="workType" required>
+            <option value="">เลือกประเภทงาน</option>
+            <option value="Renew">Renew</option>
+            <option value="MOU">MOU</option>
+          </select>
+        </div>
+
+        <div class="group wide">
+          <label for="alienId"><span class="step">2</span>เลขประจำตัวคนต่างด้าว หรือ Passport <span class="required">*</span></label>
+          <input id="alienId" type="text" maxlength="30" required
+                 placeholder="เช่น 6600000000000 หรือ AB123456">
+          <div class="hint" id="idHint">Renew ต้องเป็นตัวเลข 13 หลัก</div>
+          <div class="error" id="idError"></div>
+        </div>
+
+        <div class="group">
+          <label for="titleName"><span class="step">3</span>คำนำหน้าชื่อ <span class="required">*</span></label>
+          <select id="titleName" required>
+            <option value="">เลือกคำนำหน้า</option>
+            <option value="Miss">Miss</option>
+            <option value="MRS.">MRS.</option>
+            <option value="MS.">MS.</option>
+            <option value="MR.">MR.</option>
+          </select>
+        </div>
+
+        <div class="group wide">
+          <label for="fullName"><span class="step">4</span>ชื่อ-นามสกุลภาษาอังกฤษ <span class="required">*</span></label>
+          <input id="fullName" type="text" maxlength="150" required
+                 placeholder="เช่น SOE SOE">
+          <div class="hint">ระบบเปลี่ยนเป็นตัวพิมพ์ใหญ่อัตโนมัติ</div>
+          <div class="error" id="nameError"></div>
+        </div>
+
+        <div class="group">
+          <label for="birthDate"><span class="step">5</span>วันเกิด ค.ศ. <span class="required">*</span></label>
+          <input id="birthDate" type="text" inputmode="numeric" maxlength="10"
+                 required placeholder="DD/MM/YYYY">
+          <div class="hint">พิมพ์ตัวเลขติดกันได้ เช่น 02011993</div>
+          <div class="error" id="dateError"></div>
+        </div>
+
+        <div class="group">
+          <label for="gender"><span class="step">6</span>เพศ</label>
+          <input id="gender" type="text" readonly placeholder="ระบบระบุให้อัตโนมัติ">
+        </div>
+
+        <div class="group">
+          <label for="nationality"><span class="step">7</span>สัญชาติ <span class="required">*</span></label>
+          <select id="nationality" required>
+            <option value="">เลือกสัญชาติ</option>
+            <option value="เมียนมา">เมียนมา</option>
+            <option value="ลาว">ลาว</option>
+            <option value="กัมพูชา">กัมพูชา</option>
+            <option value="เวียดนาม">เวียดนาม</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-left">
+          <button type="reset" class="clear">ล้างช่องกรอก</button>
+        </div>
+        <div class="action-right">
+          <input type="file" id="importFile" accept=".xlsx,.xls,.csv" hidden>
+          <button type="button" class="bulk" id="bulkBtn">ตาราง Excel</button>
+          <button type="button" class="import" id="importBtn">นำข้อมูลเข้า</button>
+          <button type="button" class="cancel-edit" id="cancelEditBtn">ยกเลิกการแก้ไข</button>
+          <button type="submit" class="add" id="submitBtn">+ เพิ่มข้อมูล</button>
+          <button type="button" class="download" id="downloadBtn">ดาวน์โหลด Excel (.xlsx)</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="table-section">
+      <div class="panel-head">
+        <h2>รายการที่กรอกแล้ว</h2>
+        <div class="keyboard-tip">ตรวจสอบข้อมูลก่อนดาวน์โหลด</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>ประเภทงาน</th>
+              <th>เลขประจำตัว / Passport</th>
+              <th>คำนำหน้า</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>วันเกิด</th>
+              <th>เพศ</th>
+              <th>สัญชาติ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">ยังไม่มีข้อมูล — เริ่มกรอกด้านบนแล้วกด “เพิ่มข้อมูล”</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TEMPLATE_BASE64 = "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";
+const records = [];
+let editingIndex = -1;
+
+const submitBtn = document.getElementById("submitBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
+const editingBanner = document.getElementById("editingBanner");
+const editingNumber = document.getElementById("editingNumber");
+
+const form = document.getElementById("form");
+const tbody = document.getElementById("tbody");
+const workType = document.getElementById("workType");
+const alienId = document.getElementById("alienId");
+const titleName = document.getElementById("titleName");
+const fullName = document.getElementById("fullName");
+const birthDate = document.getElementById("birthDate");
+const gender = document.getElementById("gender");
+const nationality = document.getElementById("nationality");
+
+workType.addEventListener("change", () => {
+  alienId.value = "";
+  alienId.maxLength = workType.value === "Renew" ? 13 : 30;
+  document.getElementById("idHint").textContent =
+    workType.value === "Renew" ? "Renew ต้องเป็นตัวเลข 13 หลัก" : "MOU กรอกเลขประจำตัวหรือ Passport ได้";
+});
+
+titleName.addEventListener("change", () => {
+  gender.value = titleName.value === "MR." ? "Male" :
+    ["Miss","MRS.","MS."].includes(titleName.value) ? "Female" : "";
+});
+
+alienId.addEventListener("input", () => {
+  alienId.value = workType.value === "Renew"
+    ? alienId.value.replace(/\D/g, "").slice(0,13)
+    : alienId.value.replace(/\s+/g, "").toUpperCase();
+  hideError("idError");
+});
+
+fullName.addEventListener("input", () => {
+  fullName.value = fullName.value.toUpperCase();
+  hideError("nameError");
+});
+
+birthDate.addEventListener("input", () => {
+  let v = birthDate.value.replace(/\D/g, "").slice(0,8);
+  if (v.length >= 5) v = v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+  else if (v.length >= 3) v = v.slice(0,2)+"/"+v.slice(2);
+  birthDate.value = v;
+  hideError("dateError");
+});
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  hideError("idError"); hideError("nameError"); hideError("dateError");
+
+  const id = alienId.value.trim();
+  const name = fullName.value.trim().replace(/\s+/g, " ");
+  const date = birthDate.value.trim();
+
+  let ok = true;
+  if (workType.value === "Renew" && !/^\d{13}$/.test(id)) {
+    showError("idError", "งาน Renew ต้องเป็นตัวเลขครบ 13 หลัก"); ok = false;
+  }
+  if (workType.value === "MOU" && !/^[A-Z0-9]+$/.test(id)) {
+    showError("idError", "งาน MOU ใช้เฉพาะตัวอักษรอังกฤษหรือตัวเลข"); ok = false;
+  }
+  if (!/^[A-Z.' ]+$/.test(name)) {
+    showError("nameError", "ชื่อใช้เฉพาะภาษาอังกฤษ จุด เครื่องหมาย ' และช่องว่าง"); ok = false;
+  }
+  if (!validDate(date)) {
+    showError("dateError", "วันเกิดต้องเป็น DD/MM/YYYY และเป็นวันที่จริง"); ok = false;
+  }
+  if (records.some((r, index) => index !== editingIndex && r.alienId.toUpperCase() === id.toUpperCase())) {
+    showError("idError", "พบเลขประจำตัวหรือ Passport ซ้ำ"); ok = false;
+  }
+  if (!ok) return;
+
+  const updatedRecord = {
+    workType: workType.value,
+    alienId: id,
+    titleName: titleName.value,
+    fullName: name,
+    birthDate: date,
+    gender: gender.value,
+    nationality: nationality.value
+  };
+
+  if (editingIndex >= 0) {
+    records[editingIndex] = updatedRecord;
+    showToast(`แก้ไขรายการที่ ${editingIndex + 1} เรียบร้อย`);
+    exitEditMode();
+  } else {
+    records.push(updatedRecord);
+    showToast("เพิ่มข้อมูลเรียบร้อย");
+  }
+
+  render();
+  form.reset();
+  gender.value = "";
+});
+
+
+
+
+const bulkBtn = document.getElementById("bulkBtn");
+const bulkPanel = document.getElementById("bulkPanel");
+const bulkDefaultWorkType = document.getElementById("bulkDefaultWorkType");
+const bulkImportBtn = document.getElementById("bulkImportBtn");
+const bulkClearBtn = document.getElementById("bulkClearBtn");
+const bulkCloseBtn = document.getElementById("bulkCloseBtn");
+const bulkAddRowsBtn = document.getElementById("bulkAddRowsBtn");
+const bulkSheetBody = document.getElementById("bulkSheetBody");
+
+const BULK_COLUMNS = 8;
+let bulkRows = 20;
+
+function bulkCellHtml(row, col) {
+  if (col === 0) {
+    // ประเภทงาน: ต้องเลือกจาก Dropdown ทีละแถวเสมอ (ไม่ให้พิมพ์เอง)
+    return `<select class="bulk-cell"
+      data-row="${row}"
+      data-col="${col}">
+      <option value=""></option>
+      <option value="Renew">Renew</option>
+      <option value="MOU">MOU</option>
+    </select>`;
+  }
+
+  if (col === 2) {
+    return `<input class="bulk-cell combo-cell"
+      list="titleOptions"
+      data-row="${row}"
+      data-col="${col}"
+      placeholder=""
+      autocomplete="off">`;
+  }
+
+  if (col === 5) {
+    return `<input class="bulk-readonly"
+      data-row="${row}"
+      data-col="${col}"
+      readonly
+      tabindex="-1">`;
+  }
+
+  if (col === 6) {
+    return `<input class="bulk-cell combo-cell"
+      list="nationalityOptions"
+      data-row="${row}"
+      data-col="${col}"
+      placeholder=""
+      autocomplete="off">`;
+  }
+
+  if (col === 7) {
+    return `<div class="bulk-status empty"
+      data-row="${row}"
+      data-col="${col}"></div>`;
+  }
+
+  return `<input class="bulk-cell"
+    data-row="${row}"
+    data-col="${col}"
+    autocomplete="off">`;
+}
+
+
+function getBulkField(row, col) {
+  return bulkSheetBody.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+}
+
+function getBulkPreviewRecord(rowIndex) {
+  const title = normalizeTitle(getBulkField(rowIndex, 2)?.value || "");
+  const genderValue =
+    title === "MR." ? "Male" :
+    ["Miss", "MRS.", "MS."].includes(title) ? "Female" : "";
+
+  const genderField = getBulkField(rowIndex, 5);
+  if (genderField) genderField.value = genderValue;
+
+  return {
+    workType: normalizeWorkType(getBulkField(rowIndex, 0)?.value || ""),
+    alienId: String(getBulkField(rowIndex, 1)?.value || "").replace(/\s+/g, "").toUpperCase(),
+    titleName: title,
+    fullName: String(getBulkField(rowIndex, 3)?.value || "").replace(/\s+/g, " ").trim().toUpperCase(),
+    birthDate: normalizeImportedDate(getBulkField(rowIndex, 4)?.value || ""),
+    gender: genderValue,
+    nationality: normalizeNationality(getBulkField(rowIndex, 6)?.value || "")
+  };
+}
+
+function getBulkPreviewIssues(row, rowIndex) {
+  const missing = [];
+  const invalid = [];
+
+  if (!row.workType) missing.push("ประเภทงาน");
+  else if (!["Renew", "MOU"].includes(row.workType)) invalid.push("ประเภทงานผิด");
+
+  if (!row.alienId) missing.push("เลขประจำตัว/Passport");
+  else if (row.workType === "Renew" && !/^\d{13}$/.test(row.alienId)) invalid.push("เลข Renew ไม่ครบ 13 หลัก");
+  else if (row.workType === "MOU" && !/^[A-Z0-9]+$/.test(row.alienId)) invalid.push("Passport ผิดรูปแบบ");
+
+  if (!row.titleName) missing.push("คำนำหน้า");
+  else if (!["Miss", "MRS.", "MS.", "MR."].includes(row.titleName)) invalid.push("คำนำหน้าผิด");
+
+  if (!row.fullName) missing.push("ชื่อ-นามสกุล");
+  else if (!/^[A-Z.' ]+$/.test(row.fullName)) invalid.push("ชื่อผิดรูปแบบ");
+
+  if (!row.birthDate) missing.push("วันเกิด");
+  else if (!validDate(row.birthDate)) invalid.push("วันเกิดผิด");
+
+  if (!row.gender) invalid.push("ระบุเพศไม่ได้");
+
+  if (!row.nationality) missing.push("สัญชาติ");
+  else if (!["เมียนมา", "ลาว", "กัมพูชา", "เวียดนาม"].includes(row.nationality)) invalid.push("สัญชาติผิด");
+
+  if (row.alienId) {
+    const duplicateInGrid = [...bulkSheetBody.querySelectorAll('[data-col="1"]')]
+      .some(field =>
+        Number(field.dataset.row) !== rowIndex &&
+        String(field.value || "").replace(/\s+/g, "").toUpperCase() === row.alienId
+      );
+
+    const duplicateInRecords = records.some(record =>
+      String(record.alienId || "").replace(/\s+/g, "").toUpperCase() === row.alienId
+    );
+
+    if (duplicateInGrid || duplicateInRecords) invalid.push("เลขซ้ำ");
+  }
+
+  return { missing, invalid };
+}
+
+function updateBulkRowStatus(rowIndex) {
+  const tr = bulkSheetBody.children[rowIndex];
+  const status = getBulkField(rowIndex, 7);
+  if (!tr || !status) return;
+
+  const hasAny = [0,1,2,3,4,6].some(col =>
+    String(getBulkField(rowIndex, col)?.value || "").trim() !== ""
+  );
+
+  tr.classList.remove("row-ready", "row-error");
+  status.className = "bulk-status empty";
+
+  if (!hasAny) {
+    const genderField = getBulkField(rowIndex, 5);
+    if (genderField) genderField.value = "";
+    status.textContent = "";
+    return;
+  }
+
+  const row = getBulkPreviewRecord(rowIndex);
+  const { missing, invalid } = getBulkPreviewIssues(row, rowIndex);
+
+  if (!missing.length && !invalid.length) {
+    status.className = "bulk-status ready";
+    status.textContent = "ผ่าน";
+    tr.classList.add("row-ready");
+    return;
+  }
+
+  const messages = [];
+  if (missing.length) messages.push(`ขาด: ${missing.join(", ")}`);
+  if (invalid.length) messages.push(`ผิด: ${invalid.join(", ")}`);
+
+  status.className = invalid.length ? "bulk-status error" : "bulk-status warning";
+  status.textContent = messages.join(" | ");
+  status.title = status.textContent;
+  tr.classList.add("row-error");
+}
+
+function updateAllBulkStatuses() {
+  Array.from(bulkSheetBody.children).forEach((_, i) => updateBulkRowStatus(i));
+}
+
+function createBulkRows(count = 10) {
+  const start = bulkSheetBody.children.length;
+
+  for (let r = start; r < start + count; r++) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="row-no">${r + 1}</td>` +
+      Array.from({length: BULK_COLUMNS}, (_, c) =>
+        `<td>${bulkCellHtml(r, c)}</td>`
+      ).join("");
+    bulkSheetBody.appendChild(tr);
+  }
+
+  // ถ้ามีการตั้งค่า "ประเภทงานทุกแถวพร้อมกัน" ไว้อยู่แล้ว
+  // ให้แถวใหม่ที่เพิ่งสร้างได้ค่าเริ่มต้นตามนั้นทันที
+  if (bulkDefaultWorkType.value) {
+    for (let r = start; r < start + count; r++) {
+      const select = getBulkField(r, 0);
+      if (select) select.value = bulkDefaultWorkType.value;
+    }
+  }
+
+  bulkRows = bulkSheetBody.children.length;
+  updateAllBulkStatuses();
+}
+
+
+let fillSource = null;
+let fillStartRow = -1;
+let fillCol = -1;
+let fillEndRow = -1;
+let isFillDragging = false;
+
+function attachFillHandleToCell(cell) {
+  document.querySelectorAll(".bulk-sheet td.fill-source").forEach(td => {
+    td.classList.remove("fill-source");
+    td.querySelector(".fill-handle")?.remove();
+  });
+  document.querySelectorAll(".bulk-cell.active-fill").forEach(input => {
+    input.classList.remove("active-fill");
+  });
+
+  const td = cell.closest("td");
+  if (!td) return;
+
+  td.classList.add("fill-source");
+  cell.classList.add("active-fill");
+
+  const handle = document.createElement("span");
+  handle.className = "fill-handle";
+  handle.title = "ลากลงเพื่อคัดลอกค่า";
+  td.appendChild(handle);
+  handle.addEventListener("mousedown", startFillDrag);
+  handle.addEventListener("dblclick", autoFillDown);
+}
+
+function startFillDrag(event) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const cell = event.target.closest("td")?.querySelector(".bulk-cell");
+  if (!cell) return;
+
+  fillSource = cell;
+  fillStartRow = Number(cell.dataset.row);
+  fillCol = Number(cell.dataset.col);
+  fillEndRow = fillStartRow;
+  isFillDragging = true;
+
+  document.body.style.userSelect = "none";
+  document.body.style.cursor = "crosshair";
+  document.addEventListener("mousemove", moveFillDrag);
+  document.addEventListener("mouseup", endFillDrag);
+}
+
+function moveFillDrag(event) {
+  if (!isFillDragging) return;
+
+  const element = document.elementFromPoint(event.clientX, event.clientY);
+  const targetCell = element?.closest?.(".bulk-cell");
+  if (!targetCell) return;
+
+  const targetRow = Number(targetCell.dataset.row);
+  const targetCol = Number(targetCell.dataset.col);
+
+  if (targetCol !== fillCol || targetRow < fillStartRow) return;
+
+  fillEndRow = targetRow;
+  document.querySelectorAll(".bulk-sheet td.fill-preview").forEach(td => td.classList.remove("fill-preview"));
+
+  for (let row = fillStartRow + 1; row <= fillEndRow; row++) {
+    bulkSheetBody
+      .querySelector(`.bulk-cell[data-row="${row}"][data-col="${fillCol}"]`)
+      ?.closest("td")
+      ?.classList.add("fill-preview");
+  }
+}
+
+function endFillDrag() {
+  if (!isFillDragging) return;
+
+  isFillDragging = false;
+  document.body.style.userSelect = "";
+  document.body.style.cursor = "";
+  document.removeEventListener("mousemove", moveFillDrag);
+  document.removeEventListener("mouseup", endFillDrag);
+
+  const value = fillSource?.value ?? "";
+
+  if (fillEndRow > fillStartRow) {
+    for (let row = fillStartRow + 1; row <= fillEndRow; row++) {
+      const target = bulkSheetBody.querySelector(
+        `.bulk-cell[data-row="${row}"][data-col="${fillCol}"]`
+      );
+      if (target) target.value = value;
+    }
+    showToast(`คัดลอกค่าลง ${fillEndRow - fillStartRow} แถวแล้ว`);
+    updateAllBulkStatuses();
+  }
+
+  document.querySelectorAll(".bulk-sheet td.fill-preview").forEach(td => td.classList.remove("fill-preview"));
+}
+
+function autoFillDown(event) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const source = event.target.closest("td")?.querySelector(".bulk-cell");
+  if (!source || !source.value) return;
+
+  const row = Number(source.dataset.row);
+  const col = Number(source.dataset.col);
+  let lastRow = row;
+
+  for (let r = bulkSheetBody.children.length - 1; r > row; r--) {
+    const hasData = [...bulkSheetBody.querySelectorAll(`[data-row="${r}"]`)]
+      .some(field => Number(field.dataset.col) !== col && String(field.value || "").trim() !== "");
+    if (hasData) {
+      lastRow = r;
+      break;
+    }
+  }
+
+  for (let r = row + 1; r <= lastRow; r++) {
+    const target = bulkSheetBody.querySelector(
+      `.bulk-cell[data-row="${r}"][data-col="${col}"]`
+    );
+    if (target) target.value = source.value;
+  }
+
+  if (lastRow > row) {
+    showToast(`คัดลอกค่าลงถึงแถว ${lastRow + 1} แล้ว`);
+    updateAllBulkStatuses();
+  }
+}
+
+bulkSheetBody.addEventListener("focusin", event => {
+  const cell = event.target.closest(".bulk-cell");
+  if (cell) attachFillHandleToCell(cell);
+});
+
+
+function clearBulkGrid() {
+  bulkSheetBody.innerHTML = "";
+  createBulkRows(20);
+  const first = bulkSheetBody.querySelector(".bulk-cell");
+  if (first) first.focus();
+}
+
+function setBulkValue(row, col, value) {
+  while (row >= bulkSheetBody.children.length) createBulkRows(10);
+  const field = bulkSheetBody.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+  if (!field || col === 7) return;
+
+  // คอลัมน์ประเภทงานเป็น <select> ต้อง normalize ข้อความที่วางมาก่อน
+  // เพื่อให้ตรงกับค่า option ("Renew"/"MOU") ไม่เช่นนั้นจะไม่ถูกเลือก
+  if (col === 0) {
+    field.value = normalizeWorkType(value);
+    return;
+  }
+
+  if ("value" in field) field.value = value;
+}
+
+function handleBulkPaste(event) {
+  const target = event.target.closest(".bulk-cell");
+  if (!target) return;
+
+  const clipboard = event.clipboardData?.getData("text");
+  if (!clipboard) return;
+
+  event.preventDefault();
+
+  const startRow = Number(target.dataset.row);
+  const startCol = Number(target.dataset.col);
+
+  const rows = clipboard
+    .replace(/\r/g, "")
+    .split("\n")
+    .filter((line, index, arr) => !(index === arr.length - 1 && line === ""))
+    .map(line => line.split("\t").map(v => v.trim()));
+
+  rows.forEach((cols, rOffset) => {
+    cols.forEach((value, cOffset) => {
+      const col = startCol + cOffset;
+      if (col < BULK_COLUMNS) setBulkValue(startRow + rOffset, col, value);
+    });
+  });
+
+  // สำคัญ: ต้องเรียกอัปเดตสถานะ/เพศเองหลังวาง เพราะการตั้งค่า .value ด้วย JS
+  // จะไม่ยิง event "input" ให้อัตโนมัติ ถ้าไม่เรียกตรงนี้ ช่องเพศ/สถานะ
+  // จะยังว่างอยู่จนกว่าผู้ใช้จะไปคลิกช่องอื่นเอง
+  updateAllBulkStatuses();
+}
+bulkSheetBody.addEventListener("paste", handleBulkPaste);
+
+bulkSheetBody.addEventListener("input", event => {
+  if (!event.target.closest(".bulk-cell")) return;
+  updateAllBulkStatuses();
+});
+
+bulkSheetBody.addEventListener("change", event => {
+  if (!event.target.closest(".bulk-cell")) return;
+  updateAllBulkStatuses();
+});
+
+
+bulkSheetBody.addEventListener("keydown", event => {
+  const cell = event.target.closest(".bulk-cell");
+  if (!cell) return;
+
+  const row = Number(cell.dataset.row);
+  const col = Number(cell.dataset.col);
+  let nextRow = row;
+  let nextCol = col;
+
+  if (event.key === "Enter") {
+    event.preventDefault();
+    nextRow = row + 1;
+  } else if (event.key === "Tab") {
+    event.preventDefault();
+    if (event.shiftKey) {
+      nextCol = col - 1;
+      if (nextCol < 0) {
+        nextCol = BULK_COLUMNS - 1;
+        nextRow = Math.max(0, row - 1);
+      }
+    } else {
+      nextCol = col + 1;
+      if (nextCol >= BULK_COLUMNS) {
+        nextCol = 0;
+        nextRow = row + 1;
+      }
+    }
+  } else {
+    return;
+  }
+
+  while (nextRow >= bulkSheetBody.children.length) createBulkRows(10);
+  const next = bulkSheetBody.querySelector(
+    `.bulk-cell[data-row="${nextRow}"][data-col="${nextCol}"]`
+  );
+  if (next) next.focus();
+});
+
+bulkBtn.addEventListener("click", () => {
+  bulkPanel.classList.toggle("show");
+  if (bulkPanel.classList.contains("show")) {
+    if (!bulkSheetBody.children.length) createBulkRows(20);
+    setTimeout(() => bulkSheetBody.querySelector(".bulk-cell")?.focus(), 0);
+  }
+});
+
+bulkCloseBtn.addEventListener("click", () => {
+  bulkPanel.classList.remove("show");
+});
+
+bulkClearBtn.addEventListener("click", clearBulkGrid);
+if (bulkAddRowsBtn) bulkAddRowsBtn.addEventListener("click", () => createBulkRows(10));
+
+// เลือก "ประเภทงานทุกแถวพร้อมกัน" แล้วตั้งค่าให้ทุกแถวที่มีอยู่ทันที
+// (ยังแก้ไขเป็นรายแถวภายหลังได้ตามปกติ)
+bulkDefaultWorkType.addEventListener("change", () => {
+  if (!bulkDefaultWorkType.value) return;
+  Array.from(bulkSheetBody.children).forEach((_, r) => {
+    const select = getBulkField(r, 0);
+    if (select) select.value = bulkDefaultWorkType.value;
+  });
+  updateAllBulkStatuses();
+  showToast(`ตั้งประเภทงานเป็น ${bulkDefaultWorkType.value} ทุกแถวแล้ว`);
+});
+
+bulkImportBtn.addEventListener("click", () => {
+  const rows = Array.from(bulkSheetBody.querySelectorAll("tr"));
+  const imported = [];
+  const skipped = [];
+  const duplicateIds = new Set(records.map(r => String(r.alienId).toUpperCase()));
+
+  rows.forEach((tr, index) => {
+    // อ่านค่าตาม data-col โดยตรง เพื่อไม่ให้ตำแหน่งคลาดเคลื่อน
+    // คอลัมน์เพศเป็น readonly และสถานะเป็น div จึงไม่ควรอ้างด้วยลำดับ .bulk-cell
+    const valueAt = (col) => {
+      const field = tr.querySelector(`[data-col="${col}"]`);
+      return field && "value" in field ? String(field.value || "").trim() : "";
+    };
+
+    const sourceValues = [0, 1, 2, 3, 4, 6].map(valueAt);
+    const hasAnyValue = sourceValues.some(Boolean);
+    if (!hasAnyValue) return;
+
+    const row = {
+      workType: valueAt(0),
+      alienId: valueAt(1),
+      titleName: valueAt(2),
+      fullName: valueAt(3),
+      birthDate: valueAt(4),
+      nationality: valueAt(6)
+    };
+
+    row.workType = normalizeWorkType(row.workType);
+    row.alienId = String(row.alienId || "").replace(/\s+/g, "").toUpperCase();
+    row.titleName = normalizeTitle(row.titleName);
+    row.fullName = String(row.fullName || "").replace(/\s+/g, " ").toUpperCase();
+    row.birthDate = normalizeImportedDate(row.birthDate);
+    row.nationality = normalizeNationality(row.nationality);
+    row.gender =
+      row.titleName === "MR." ? "Male" :
+      ["Miss","MRS.","MS."].includes(row.titleName) ? "Female" : "";
+
+    const errors = validateImportedRow(row);
+
+    if (duplicateIds.has(row.alienId.toUpperCase())) {
+      errors.push("เลขประจำตัวหรือ Passport ซ้ำ");
+    }
+
+    if (errors.length) {
+      skipped.push(`แถว ${index + 1}: ${errors.join(", ")}`);
+      return;
+    }
+
+    duplicateIds.add(row.alienId.toUpperCase());
+    imported.push(row);
+  });
+
+  if (!imported.length && !skipped.length) {
+    alert("ยังไม่มีข้อมูลในตาราง");
+    return;
+  }
+
+  records.push(...imported);
+  render();
+
+  if (skipped.length) {
+    alert(
+      `นำเข้าสำเร็จ ${imported.length} รายการ\n` +
+      `พบข้อมูลต้องแก้ ${skipped.length} รายการ (ยังไม่ได้นำเข้า)\n\n` +
+      skipped.slice(0, 15).join("\n") +
+      (skipped.length > 15 ? `\n...และอีก ${skipped.length - 15} รายการ` : "")
+    );
+  } else {
+    showToast(`นำเข้าสำเร็จ ${imported.length} รายการ`);
+  }
+
+  if (imported.length && !skipped.length) clearBulkGrid();
+});
+
+createBulkRows(20);
+
+const importBtn = document.getElementById("importBtn");
+const importFile = document.getElementById("importFile");
+
+importBtn.addEventListener("click", () => importFile.click());
+
+importFile.addEventListener("change", async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+
+    const worksheet =
+      workbook.getWorksheet("Template_DOE_MTI") ||
+      workbook.worksheets[0];
+
+    if (!worksheet) {
+      throw new Error("ไม่พบ Worksheet ในไฟล์");
+    }
+
+    const imported = [];
+    const skipped = [];
+    const duplicateIds = new Set(records.map(r => String(r.alienId).toUpperCase()));
+
+    const headerMap = buildHeaderMap(worksheet);
+    const isTemplate = worksheet.name === "Template_DOE_MTI";
+
+    const maxRow = worksheet.actualRowCount || worksheet.rowCount;
+
+    for (let rowNumber = 2; rowNumber <= maxRow; rowNumber++) {
+      let rowData;
+
+      if (isTemplate) {
+        rowData = {
+          workType: cellText(worksheet.getCell(`B${rowNumber}`)),
+          alienId: cellText(worksheet.getCell(`C${rowNumber}`)),
+          titleName: cellText(worksheet.getCell(`D${rowNumber}`)),
+          fullName: cellText(worksheet.getCell(`E${rowNumber}`)),
+          birthDate: normalizeImportedDate(worksheet.getCell(`F${rowNumber}`).value),
+          gender: cellText(worksheet.getCell(`G${rowNumber}`)),
+          nationality: cellText(worksheet.getCell(`H${rowNumber}`))
+        };
+      } else {
+        rowData = {
+          workType: readMappedCell(worksheet, rowNumber, headerMap, ["ประเภทงาน","work type","worktype"]),
+          alienId: readMappedCell(worksheet, rowNumber, headerMap, ["เลขประจำตัว","passport","เลขประจำตัวคนต่างด้าว","alien id","alienid"]),
+          titleName: readMappedCell(worksheet, rowNumber, headerMap, ["คำนำหน้า","คำนำหน้าชื่อ","title"]),
+          fullName: readMappedCell(worksheet, rowNumber, headerMap, ["ชื่อ-นามสกุล","ชื่อ นามสกุล","full name","fullname","name"]),
+          birthDate: normalizeImportedDate(readMappedRaw(worksheet, rowNumber, headerMap, ["วันเกิด","วัน/เดือน/ปีเกิด","birth date","birthdate","date of birth"])),
+          gender: readMappedCell(worksheet, rowNumber, headerMap, ["เพศ","gender"]),
+          nationality: readMappedCell(worksheet, rowNumber, headerMap, ["สัญชาติ","nationality"])
+        };
+      }
+
+      const hasAnyValue = Object.values(rowData).some(v => String(v || "").trim() !== "");
+      if (!hasAnyValue) continue;
+
+      rowData.workType = normalizeWorkType(rowData.workType);
+      rowData.alienId = String(rowData.alienId || "").trim().replace(/\s+/g, "").toUpperCase();
+      rowData.titleName = normalizeTitle(rowData.titleName);
+      rowData.fullName = String(rowData.fullName || "").trim().replace(/\s+/g, " ").toUpperCase();
+      rowData.nationality = normalizeNationality(rowData.nationality);
+      rowData.gender = rowData.titleName === "MR." ? "Male" :
+        ["Miss","MRS.","MS."].includes(rowData.titleName) ? "Female" :
+        String(rowData.gender || "").trim();
+
+      const errors = validateImportedRow(rowData);
+
+      if (duplicateIds.has(rowData.alienId.toUpperCase())) {
+        errors.push("เลขประจำตัวหรือ Passport ซ้ำ");
+      }
+
+      if (errors.length) {
+        skipped.push(`แถว ${rowNumber}: ${errors.join(", ")}`);
+        continue;
+      }
+
+      duplicateIds.add(rowData.alienId.toUpperCase());
+      imported.push(rowData);
+    }
+
+    records.push(...imported);
+    render();
+
+    let message = `นำเข้าสำเร็จ ${imported.length} รายการ`;
+    if (skipped.length) {
+      message += ` | ข้าม ${skipped.length} รายการ`;
+      console.warn("รายการที่ข้าม:", skipped);
+      alert(message + "\n\nเปิด Console เพื่อดูรายละเอียดรายการที่ข้าม");
+    } else {
+      showToast(message);
+    }
+  } catch (error) {
+    console.error(error);
+    alert("นำเข้าไฟล์ไม่สำเร็จ: " + error.message);
+  } finally {
+    importFile.value = "";
+  }
+});
+
+function cellText(cell) {
+  if (!cell) return "";
+  const value = cell.value;
+
+  if (value == null) return "";
+  if (value instanceof Date) return normalizeImportedDate(value);
+  if (typeof value === "object") {
+    if (value.text != null) return String(value.text).trim();
+    if (value.result != null) return String(value.result).trim();
+    if (value.richText) return value.richText.map(x => x.text || "").join("").trim();
+  }
+  return String(value).trim();
+}
+
+function buildHeaderMap(worksheet) {
+  const map = {};
+  worksheet.getRow(1).eachCell((cell, colNumber) => {
+    const key = cellText(cell).toLowerCase().replace(/\s+/g, " ").trim();
+    if (key) map[key] = colNumber;
+  });
+  return map;
+}
+
+function findHeaderColumn(headerMap, aliases) {
+  const normalizedAliases = aliases.map(a => a.toLowerCase().replace(/\s+/g, " ").trim());
+
+  for (const [header, col] of Object.entries(headerMap)) {
+    if (normalizedAliases.some(alias => header.includes(alias) || alias.includes(header))) {
+      return col;
+    }
+  }
+  return null;
+}
+
+function readMappedCell(worksheet, rowNumber, headerMap, aliases) {
+  const col = findHeaderColumn(headerMap, aliases);
+  return col ? cellText(worksheet.getCell(rowNumber, col)) : "";
+}
+
+function readMappedRaw(worksheet, rowNumber, headerMap, aliases) {
+  const col = findHeaderColumn(headerMap, aliases);
+  return col ? worksheet.getCell(rowNumber, col).value : "";
+}
+
+function normalizeImportedDate(value) {
+  if (value == null || value === "") return "";
+
+  if (value instanceof Date && !isNaN(value)) {
+    return [
+      String(value.getDate()).padStart(2, "0"),
+      String(value.getMonth() + 1).padStart(2, "0"),
+      value.getFullYear()
+    ].join("/");
+  }
+
+  if (typeof value === "number") {
+    const parsed = ExcelJS.DateUtils.excelToDate(value);
+    return normalizeImportedDate(parsed);
+  }
+
+  if (typeof value === "object") {
+    if (value.result != null) return normalizeImportedDate(value.result);
+    if (value.text != null) return normalizeImportedDate(value.text);
+  }
+
+  const text = String(value)
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[๐-๙]/g, d => "0123456789"["๐๑๒๓๔๕๖๗๘๙".indexOf(d)])
+    .trim();
+
+  const parts = text.split(/[\/\-\.]/).map(x => x.trim()).filter(Boolean);
+
+  // ถ้ามีเครื่องหมายคั่น ให้ดูจำนวนหลักของแต่ละส่วนโดยตรง
+  if (parts.length === 3) {
+    if (parts[0].length === 4) {
+      return `${parts[2].padStart(2,"0")}/${parts[1].padStart(2,"0")}/${parts[0]}`;
+    }
+
+    return `${parts[0].padStart(2,"0")}/${parts[1].padStart(2,"0")}/${parts[2]}`;
+  }
+
+  // ถ้าเป็นตัวเลขติดกัน 8 หลัก ให้ถือเป็น DDMMYYYY เป็นค่าเริ่มต้น
+  // จะตีความเป็น YYYYMMDD เฉพาะเมื่อปี/เดือน/วันตรวจสอบแล้วเป็นไปได้จริง
+  const digits = text.replace(/\D/g, "");
+
+  if (digits.length === 8) {
+    const possibleYear = Number(digits.slice(0, 4));
+    const possibleMonth = Number(digits.slice(4, 6));
+    const possibleDay = Number(digits.slice(6, 8));
+    const currentYear = new Date().getFullYear();
+
+    const looksLikeYYYYMMDD =
+      possibleYear >= 1900 &&
+      possibleYear <= currentYear &&
+      possibleMonth >= 1 &&
+      possibleMonth <= 12 &&
+      possibleDay >= 1 &&
+      possibleDay <= 31;
+
+    if (looksLikeYYYYMMDD) {
+      return `${String(possibleDay).padStart(2,"0")}/${String(possibleMonth).padStart(2,"0")}/${possibleYear}`;
+    }
+
+    return `${digits.slice(0,2)}/${digits.slice(2,4)}/${digits.slice(4,8)}`;
+  }
+
+  return text;
+}
+
+function normalizeWorkType(value) {
+  const v = String(value || "").trim().toLowerCase();
+  if (v === "renew" || v.includes("ต่ออายุ")) return "Renew";
+  if (v === "mou" || v.includes("เอ็มโอยู")) return "MOU";
+  return String(value || "").trim();
+}
+
+function normalizeTitle(value) {
+  const v = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (v === "MR" || v === "MR.") return "MR.";
+  if (v === "MRS" || v === "MRS.") return "MRS.";
+  if (v === "MS" || v === "MS.") return "MS.";
+  if (v === "MISS") return "Miss";
+  return String(value || "").trim();
+}
+
+function normalizeNationality(value) {
+  const v = String(value || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim().toLowerCase();
+  if (v.includes("เมียน") || v.includes("myanmar") || v.includes("burma")) return "เมียนมา";
+  if (v === "ลาว" || v.includes("laos") || v.includes("lao")) return "ลาว";
+  if (v.includes("กัมพู") || v.includes("cambodia")) return "กัมพูชา";
+  if (v.includes("เวียด") || v.includes("vietnam")) return "เวียดนาม";
+  return String(value || "").trim();
+}
+
+function validateImportedRow(row) {
+  const errors = [];
+
+  if (!["Renew","MOU"].includes(row.workType)) errors.push("ประเภทงานไม่ถูกต้อง");
+
+  if (row.workType === "Renew" && !/^\d{13}$/.test(row.alienId)) {
+    errors.push("Renew ต้องเป็นเลข 13 หลัก");
+  }
+
+  if (row.workType === "MOU" && !/^[A-Z0-9]+$/.test(row.alienId)) {
+    errors.push("MOU ต้องเป็นตัวอักษรอังกฤษหรือตัวเลข");
+  }
+
+  if (!["Miss","MRS.","MS.","MR."].includes(row.titleName)) {
+    errors.push("คำนำหน้าไม่ถูกต้อง");
+  }
+
+  if (!/^[A-Z.' ]+$/.test(row.fullName)) {
+    errors.push("ชื่อภาษาอังกฤษไม่ถูกต้อง");
+  }
+
+  if (!validDate(row.birthDate)) {
+    errors.push(`วันเกิดไม่ถูกต้อง (${row.birthDate || "ว่าง"})`);
+  }
+
+  if (!["เมียนมา","ลาว","กัมพูชา","เวียดนาม"].includes(row.nationality)) {
+    errors.push("สัญชาติไม่ถูกต้อง");
+  }
+
+  return errors;
+}
+
+
+document.getElementById("downloadBtn").addEventListener("click", downloadXlsx);
+
+function validDate(value) {
+  const m = value.match(/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(\d{4})$/);
+  if (!m) return false;
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+
+function render() {
+  tbody.innerHTML = "";
+  records.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td><td>${esc(r.workType)}</td><td>${esc(r.alienId)}</td>
+      <td>${esc(r.titleName)}</td><td>${esc(r.fullName)}</td><td>${esc(r.birthDate)}</td>
+      <td>${esc(r.gender)}</td><td>${esc(r.nationality)}</td>
+      <td>
+        <button type="button" class="edit" onclick="editRecord(${i})">แก้ไข</button>
+        <button type="button" class="delete" onclick="removeRecord(${i})">ลบ</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+
+window.editRecord = function(index) {
+  const r = records[index];
+  if (!r) return;
+
+  editingIndex = index;
+
+  workType.value = r.workType;
+  alienId.value = r.alienId;
+  titleName.value = r.titleName;
+  fullName.value = r.fullName;
+  birthDate.value = r.birthDate;
+  gender.value = r.gender;
+  nationality.value = r.nationality;
+
+  submitBtn.textContent = "บันทึกการแก้ไข";
+  cancelEditBtn.classList.add("show");
+  editingBanner.classList.add("show");
+  editingNumber.textContent = index + 1;
+
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => workType.focus(), 300);
+};
+
+function exitEditMode() {
+  editingIndex = -1;
+  submitBtn.textContent = "+ เพิ่มข้อมูล";
+  cancelEditBtn.classList.remove("show");
+  editingBanner.classList.remove("show");
+  editingNumber.textContent = "";
+}
+
+cancelEditBtn.addEventListener("click", () => {
+  exitEditMode();
+  form.reset();
+  gender.value = "";
+  showToast("ยกเลิกการแก้ไขแล้ว");
+});
+
+window.removeRecord = function(i) {
+  const confirmed = confirm(`ยืนยันการลบรายการที่ ${i + 1} หรือไม่`);
+  if (!confirmed) return;
+
+  records.splice(i, 1);
+
+  if (editingIndex === i) {
+    exitEditMode();
+    form.reset();
+    gender.value = "";
+  } else if (editingIndex > i) {
+    editingIndex -= 1;
+    editingNumber.textContent = editingIndex + 1;
+  }
+
+  render();
+  showToast("ลบรายการแล้ว");
+};
+
+async function downloadXlsx() {
+  if (!records.length) {
+    alert("ยังไม่มีข้อมูลสำหรับดาวน์โหลด");
+    return;
+  }
+  if (records.length > 200) {
+    alert("Template รองรับสูงสุด 200 รายการ");
+    return;
+  }
+
+  try {
+    const binary = atob(TEMPLATE_BASE64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(bytes.buffer);
+
+    const ws = workbook.getWorksheet("Template_DOE_MTI");
+    if (!ws) throw new Error("ไม่พบชีต Template_DOE_MTI");
+
+    // ล้างเฉพาะช่องข้อมูลที่ผู้ใช้กรอก โดยเก็บสูตร รูปแบบ และ Dropdown ของ Template ไว้
+    for (let row = 2; row <= 201; row++) {
+      ws.getCell(`B${row}`).value = null;
+      ws.getCell(`C${row}`).value = null;
+      ws.getCell(`D${row}`).value = null;
+      ws.getCell(`E${row}`).value = null;
+      ws.getCell(`F${row}`).value = null;
+      ws.getCell(`H${row}`).value = null;
+    }
+
+    records.forEach((r, index) => {
+      const row = index + 2;
+
+      ws.getCell(`A${row}`).value = index + 1;
+      ws.getCell(`B${row}`).value = r.workType;
+
+      // เก็บเลข 13 หลัก/Passport เป็นข้อความ ไม่ให้เป็นเลขยกกำลัง
+      ws.getCell(`C${row}`).numFmt = "@";
+      ws.getCell(`C${row}`).value = String(r.alienId);
+
+      ws.getCell(`D${row}`).value = r.titleName;
+      ws.getCell(`E${row}`).value = r.fullName;
+
+      // วันเกิดต้องเป็น Excel Date จริง ไม่ใช่ข้อความ
+      // เพื่อให้เว็บไซต์อ่านผ่าน OleDb ได้ถูกต้อง
+      const [day, month, year] = r.birthDate.split("/").map(Number);
+      const excelBirthDate = new Date(year, month - 1, day);
+      ws.getCell(`F${row}`).value = excelBirthDate;
+      ws.getCell(`F${row}`).numFmt = "dd/mm/yyyy";
+
+      // คงสูตรเดิม พร้อมใส่ผลลัพธ์ที่คำนวณไว้แล้ว
+      // เพราะเว็บไซต์ไม่ได้เปิด Excel เพื่อคำนวณสูตรก่อนอ่านข้อมูล
+      ws.getCell(`G${row}`).value = {
+        formula: `IF(D${row}="MR.","Male",IF(OR(D${row}="Miss",D${row}="MRS.",D${row}="MS."),"Female",""))`,
+        result: r.gender
+      };
+
+      ws.getCell(`H${row}`).value = r.nationality;
+
+      ws.getCell(`I${row}`).value = {
+        formula: ws.getCell(`I${row}`).formula || "",
+        result: ""
+      };
+
+      ws.getCell(`J${row}`).value = {
+        formula: `IF(TRIM(F${row})="","",TEXT(TRIM(F${row}),"dd/mm/yyyy"))`,
+        result: r.birthDate
+      };
+    });
+
+    // บังคับให้ Excel คำนวณสูตรใหม่เมื่อเปิดไฟล์
+    workbook.calcProperties.fullCalcOnLoad = true;
+    workbook.calcProperties.forceFullCalc = true;
+    workbook.calcProperties.calcMode = "auto";
+
+    const out = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([out], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Template-UploadAlien-Filled.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert("สร้างไฟล์ Excel ไม่สำเร็จ: " + err.message);
+  }
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = "block";
+}
+function hideError(id) {
+  const el = document.getElementById(id);
+  el.textContent = "";
+  el.style.display = "none";
+}
+function esc(v) {
+  const d = document.createElement("div");
+  d.textContent = String(v ?? "");
+  return d.innerHTML;
+}
+
+// ===== ปรับประสบการณ์กรอกข้อมูล =====
+const orderedFields = [
+  document.getElementById("workType"),
+  document.getElementById("alienId"),
+  document.getElementById("titleName"),
+  document.getElementById("fullName"),
+  document.getElementById("birthDate"),
+  document.getElementById("nationality")
+];
+
+function focusNext(current, reverse = false) {
+  const index = orderedFields.indexOf(current);
+  if (index < 0) return;
+  const nextIndex = reverse ? index - 1 : index + 1;
+  if (nextIndex >= 0 && nextIndex < orderedFields.length) {
+    orderedFields[nextIndex].focus();
+  }
+}
+
+orderedFields.forEach((field) => {
+  field.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.ctrlKey) return;
+    event.preventDefault();
+
+    if (field === nationality) {
+      form.requestSubmit();
+      return;
+    }
+
+    focusNext(field, event.shiftKey);
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey && event.key === "Enter") {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+
+  if (event.ctrlKey && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    document.getElementById("downloadBtn").click();
+  }
+});
+
+const recordCount = document.getElementById("recordCount");
+const emptyState = document.getElementById("emptyState");
+const toast = document.getElementById("toast");
+
+function refreshUiStatus() {
+  recordCount.textContent = records.length;
+  emptyState.style.display = records.length ? "none" : "block";
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+const originalRender = render;
+render = function() {
+  originalRender();
+  refreshUiStatus();
+};
+
+const originalRemoveRecord = window.removeRecord;
+window.removeRecord = function(index) {
+  originalRemoveRecord(index);
+  refreshUiStatus();
+  showToast("ลบรายการแล้ว");
+};
+
+form.addEventListener("submit", () => {
+  const before = records.length;
+  setTimeout(() => {
+    if (records.length > before) {
+      showToast("เพิ่มข้อมูลเรียบร้อย");
+      workType.focus();
+    }
+  }, 0);
+});
+
+form.addEventListener("reset", () => {
+  setTimeout(() => {
+    gender.value = "";
+    if (editingIndex >= 0) exitEditMode();
+    workType.focus();
+  }, 0);
+});
+
+window.addEventListener("load", () => {
+  refreshUiStatus();
+  workType.focus();
+});
+
+
+</script>
+
+</body>
+</html>
